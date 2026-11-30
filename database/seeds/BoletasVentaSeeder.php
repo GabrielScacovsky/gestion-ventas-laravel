@@ -31,7 +31,7 @@ class BoletasVentaSeeder extends Seeder
                 'FK_ID_Cliente'       => $cliente,
                 'numBoletaVenta'      => $num,
                 // Las primeras 10 boletas salen de un presupuesto; el resto es venta directa (0).
-                'numPresupuestoVenta' => $num <= 10 ? $num : 0,
+                'numPresupuestoVenta' => $num <= 10 ? $num : null,
                 'numFactura'          => $numFactura,
                 'fecha'               => $fecha->format('Y-m-d'),
                 'operario'            => $faker->randomElement(['admin', 'operador']),

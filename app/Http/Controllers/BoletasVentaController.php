@@ -163,6 +163,7 @@ class BoletasVentaController extends Controller
             'operario' => $request->get('crearOperario'),
             'descuento' => $request->get('crearBCDescuento'),
             'porcentajeIVA' => $request->get('crearIVA'),
+            //'numPresupuestoVenta' => 0,
             //'numFactura' => $request->get('crearNumFactura'),
             //'adelanto' => $request->get('crearBCAdelanto'),
             //'resto' => $request->get('inputCrearBCResto'),
@@ -317,6 +318,7 @@ class BoletasVentaController extends Controller
             'operario' => $request->get('modificarOperario'),
             'porcentajeIVA' => $request->get('modificarIVA'),
             'descuento' => $request->get('modificarBCDescuento'),
+            //'numPresupuestoVenta' => 0,
             'total' => $request->get('inputModificarBCTotal')
             //'resto' => $request->get('inputModificarBCResto'),
             //'adelanto' => $request->get('modificarBCAdelanto'),

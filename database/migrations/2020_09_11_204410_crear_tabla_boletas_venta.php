@@ -17,8 +17,8 @@ class CrearTablaBoletasVenta extends Migration
             $table->increments('ID_BoletaVenta');
             $table->integer('FK_ID_Cliente')->unsigned();
             $table->foreign('FK_ID_Cliente')->references('ID_Cliente')->on('clientes');
-            $table->integer('numBoletaVenta')->unsigned();
-            $table->integer('numPresupuestoVenta')->unsigned();
+            $table->integer('numBoletaVenta')->unsigned()->default(0);
+            $table->integer('numPresupuestoVenta')->unsigned()->nullable();
             $table->string('numFactura', 40)->nullable();
             $table->date('fecha')->nullable();
             $table->string('operario', 40)->nullable();
