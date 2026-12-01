@@ -4,6 +4,14 @@
 
 Aplicación web para un taller que vende materiales por medida. Reemplaza planillas y cálculos a mano: precios, clientes, cuentas corrientes, cheques y boletas en PDF.
 
+## Capturas
+
+![Login](docs/capturas/login.png)
+![Clientes](docs/capturas/clientes.png)
+![Boleta de venta](docs/capturas/boleta.png)
+![Boleta en PDF](docs/capturas/boleta-pdf.png)
+![Cheques](docs/capturas/cheques.png)
+
 > **Todos los datos son inventados.** Los clientes, proveedores, precios y movimientos salen de seeders con Faker (`es_AR`). No hay datos ni marcas de ninguna empresa real.
 
 ## Qué hace
