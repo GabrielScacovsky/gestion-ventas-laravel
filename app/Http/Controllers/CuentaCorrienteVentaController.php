@@ -7,7 +7,7 @@ use App\Cliente;
 use App\CuentaCorrienteVenta;
 use App\Configuracion;
 use DB;
-use Barryvdh\DomPDF\Facade as PDF;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
 class CuentaCorrienteVentaController extends Controller
 {
