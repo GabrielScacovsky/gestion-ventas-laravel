@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -39,7 +40,7 @@ class PaginasTest extends TestCase
         }
     }
 
-    /** @dataProvider rutas */
+    #[DataProvider('rutas')]
     public function testPaginaAbreComoAdministrador($ruta)
     {
         $this->omitirSiEsAmbiguoEnSqlite($ruta);
@@ -47,7 +48,7 @@ class PaginasTest extends TestCase
             ->get($ruta)->assertStatus(200);
     }
 
-    /** @dataProvider rutas */
+    #[DataProvider('rutas')]
     public function testPaginaAbreComoOperador($ruta)
     {
         $this->omitirSiEsAmbiguoEnSqlite($ruta);
