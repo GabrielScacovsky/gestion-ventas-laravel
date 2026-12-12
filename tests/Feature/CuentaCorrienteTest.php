@@ -70,7 +70,7 @@ class CuentaCorrienteTest extends TestCase
         }
 
         // La pantalla lee el valor del dólar de la configuración.
-        $this->seed('ConfiguracionesSeeder');
+        $this->seed(\Database\Seeders\ConfiguracionesSeeder::class);
 
         $this->sesion()->get('/cuentaCorrienteVenta/' . $cliente->ID_Cliente . '/edit')->assertStatus(200);
     }

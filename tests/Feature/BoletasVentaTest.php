@@ -24,15 +24,15 @@ class BoletasVentaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed('ConfiguracionesSeeder');
+        $this->seed(\Database\Seeders\ConfiguracionesSeeder::class);
         $this->cliente = Cliente::create(['nombre' => 'Cliente boleta', 'telefono' => '1', 'domicilio' => 'Calle 1']);
         $this->producto = Producto::first() ?: $this->crearProducto();
     }
 
     private function crearProducto()
     {
-        $this->seed('ProveedoresSeeder');
-        $this->seed('ProductosSeeder');
+        $this->seed(\Database\Seeders\ProveedoresSeeder::class);
+        $this->seed(\Database\Seeders\ProductosSeeder::class);
 
         return Producto::first();
     }

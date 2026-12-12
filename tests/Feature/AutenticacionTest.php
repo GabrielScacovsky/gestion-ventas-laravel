@@ -58,7 +58,7 @@ class AutenticacionTest extends TestCase
 
     public function testLoginCorrectoGuardaLaSesionYVaAClientes()
     {
-        $this->seed('UsuariosSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
 
         $respuesta = $this->post('/login', ['usuario' => 'admin', 'clave' => 'admin123']);
 
@@ -70,7 +70,7 @@ class AutenticacionTest extends TestCase
 
     public function testElOperadorEntraConSeguridadCero()
     {
-        $this->seed('UsuariosSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
 
         $this->post('/login', ['usuario' => 'operador', 'clave' => 'operador123'])
             ->assertRedirect('/clientes')
@@ -79,7 +79,7 @@ class AutenticacionTest extends TestCase
 
     public function testLoginIncorrectoVuelveAlLoginConAviso()
     {
-        $this->seed('UsuariosSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
 
         $respuesta = $this->post('/login', ['usuario' => 'admin', 'clave' => 'mala']);
 
@@ -90,7 +90,7 @@ class AutenticacionTest extends TestCase
 
     public function testLoginConUsuarioInexistenteFalla()
     {
-        $this->seed('UsuariosSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
 
         $this->post('/login', ['usuario' => 'nadie', 'clave' => 'admin123'])
             ->assertRedirect('/login')
@@ -120,8 +120,8 @@ class AutenticacionTest extends TestCase
 
     public function testDespuesDeIngresarSePuedeVerLaListaDeClientes()
     {
-        $this->seed('UsuariosSeeder');
-        $this->seed('ConfiguracionesSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
+        $this->seed(\Database\Seeders\ConfiguracionesSeeder::class);
 
         $this->post('/login', ['usuario' => 'admin', 'clave' => 'admin123']);
 
@@ -144,7 +144,7 @@ class AutenticacionTest extends TestCase
 
     public function testElLoginLimitaLosIntentosACincoPorMinuto()
     {
-        $this->seed('UsuariosSeeder');
+        $this->seed(\Database\Seeders\UsuariosSeeder::class);
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', ['usuario' => 'admin', 'clave' => 'mala'])->assertRedirect('/login');

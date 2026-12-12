@@ -1,5 +1,9 @@
 <?php
 
+namespace Database\Seeders;
+
+use DateTime;
+
 use Illuminate\Database\Seeder;
 use Faker\Factory as Faker;
 

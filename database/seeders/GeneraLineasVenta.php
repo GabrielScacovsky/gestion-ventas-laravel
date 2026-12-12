@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 /**
  * Genera renglones (medidas, m2, precio) para presupuestos y boletas de venta,
  * con la misma lógica de precios que usa la aplicación: precio de lista × m2 − descuento.
