@@ -84,7 +84,7 @@ class CuentaCorrienteTest extends TestCase
         $respuesta = $this->sesion()->get('/cta-venta-pdf?elegirCtaPdf=' . $cliente->ID_Cliente);
 
         $respuesta->assertStatus(200);
-        $this->assertContains('application/pdf', $respuesta->headers->get('content-type'));
+        $this->assertStringContainsString('application/pdf', $respuesta->headers->get('content-type'));
         $this->assertStringStartsWith('%PDF', $respuesta->baseResponse->getContent() ?: '');
     }
 }
