@@ -13,7 +13,7 @@ class PaginasTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function rutas()
+    public static function rutas()
     {
         return [
             ['/clientes'], ['/insumos'], ['/proveedores'], ['/boletasVenta'],
