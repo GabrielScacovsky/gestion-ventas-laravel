@@ -18,6 +18,20 @@ Aplicación web para un taller que vende materiales por medida. Reemplaza planil
 - **Dos niveles de usuario:** el administrador ve los costos y el operador no.
 - **Acceso seguro:** claves con bcrypt (las cuentas viejas con SHA1 se actualizan solas en el primer ingreso), sesión nueva al entrar, límite de 5 intentos por minuto, formulario con token CSRF y todas las rutas protegidas por un middleware, incluidas las altas, cambios y bajas.
 
+## Capturas
+
+| Ingreso | Clientes |
+|---|---|
+| ![Ingreso](docs/capturas/login.png) | ![Clientes](docs/capturas/clientes.png) |
+
+| Boleta de venta | Boleta en PDF |
+|---|---|
+| ![Boleta de venta](docs/capturas/boleta.png) | ![Boleta en PDF](docs/capturas/boleta-pdf.png) |
+
+| Cheques |
+|---|
+| ![Cheques](docs/capturas/cheques.png) |
+
 ## Tecnología
 
 PHP 8.3, Laravel 13, MySQL, Blade, Semantic UI, jQuery, DataTables, FPDF/FPDI y barryvdh/laravel-dompdf. Pruebas con PHPUnit 12 e integración continua con GitHub Actions.
