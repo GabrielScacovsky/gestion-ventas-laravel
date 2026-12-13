@@ -1,5 +1,7 @@
 # Gestión Demo: sistema de ventas y cuentas corrientes
 
+![Tests](https://github.com/GabrielScacovsky/gestion-demo/actions/workflows/tests.yml/badge.svg)
+
 **English summary:** a Laravel 13 / PHP 8.3 / MySQL web app to manage sales, purchases, customer and supplier credit accounts, checks and PDF sales receipts for a small workshop that sells materials by the square meter. It was migrated step by step from Laravel 5.8 / PHP 7.4, guarded by an automated test suite (53 tests) and CI. All data in this repository is fake (generated with Faker).
 
 Aplicación web para un taller que vende materiales por medida. Reemplaza planillas y cálculos a mano: precios, clientes, cuentas corrientes, cheques y boletas en PDF.
