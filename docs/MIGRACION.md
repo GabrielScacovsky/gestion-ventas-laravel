@@ -1,63 +1,62 @@
-# Plan de migración: Laravel 5.8 → Laravel 13
+# Migración de Laravel 5.8 a Laravel 13
 
-Estado de partida: Laravel 5.8, PHP ^7.1.3, MySQL. Objetivo: Laravel 13 (PHP 8.3 o superior).
+Este documento cuenta cómo se actualizó el proyecto, qué problemas aparecieron y cómo se resolvieron.
 
-## Regla de oro
-Un salto por vez, con los tests en verde antes de pasar al siguiente. Un commit (o rama) por salto.
-`git tag pre-migracion` antes de empezar, así siempre se puede volver.
+- **Punto de partida:** Laravel 5.8, PHP 7.4, MySQL, PHPUnit 7.5 y ningún test.
+- **Punto de llegada:** Laravel 13, PHP 8.3, PHPUnit 12 y 53 tests automáticos con integración continua.
+- **Método:** un salto de versión por vez. En cada salto: leer la guía oficial de actualización, cambiar `composer.json`, correr `composer update`, correr los tests, y guardar un commit con su etiqueta de git (`pre-migracion`, `laravel-6`, `laravel-7`, etc.).
 
-## Paso 0 — Red de seguridad (ya preparada)
-- `vendor/bin/phpunit` en PHP 7.4 con la versión actual: todo debe pasar **antes** de tocar nada.
-- Con MySQL (ver `docker-compose.yml` y el workflow de GitHub Actions) corren además 3 pruebas que se omiten en SQLite.
-- Los tests describen el comportamiento actual: login/permisos, clientes, cuenta corriente, boletas de venta y PDF.
-- Faltan por cubrir (agregar si hay tiempo): compras, cheques, presupuestos, proformas, contra-cuenta de compra.
+## Paso 0: la red de seguridad
 
-## Paso 1 — Dependencias a revisar
-| Paquete | Situación | Acción |
-|---|---|---|
-| laravel/framework 5.8.* | Sin soporte | Subir por etapas |
-| barryvdh/laravel-dompdf ^0.9 | Antiguo | Subir a 2.x/3.x (cambia algo de config y de HTML/CSS) |
-| fideloper/proxy | Abandonado | Reemplazar por el middleware `TrustProxies` propio del framework (L9+) |
-| fzaninotto/faker | Abandonado | Reemplazar por `fakerphp/faker` |
-| nunomaduro/collision ^3 | Antiguo | Subir con cada versión de Laravel |
-| phpunit ^7.5 | Antiguo | PHPUnit 8 → 9 → 10/11 (sintaxis: `setUp(): void`, `@dataProvider` → atributos en 10+) |
-| beyondcode/laravel-dump-server | Descontinuado desde L9 | Quitar |
-| filp/whoops | Sustituido por Ignition/Collision | Quitar |
-| app/Libraries (FPDF/FPDI) | Código copiado, sin gestor | Pasar a Composer (`setasign/fpdf`, `setasign/fpdi`) o reemplazar por DomPDF |
-| `minimum-stability: dev` | Riesgoso | Pasar a `stable` |
+Antes de tocar nada se escribieron pruebas que describen cómo funciona el sistema **hoy**, para detectar cualquier cambio de comportamiento:
 
-## Paso 2 — Orden de saltos
-1. **5.8 → 6 LTS** (PHP 7.2+). Cambios: helpers `str_*`/`array_*` salen del core (instalar `laravel/helpers` como puente), `Auth` scaffolding.
-2. **6 → 7** (PHP 7.2.5+). Quitar `fideloper/proxy`. Sube Symfony 5.
-3. **7 → 8** (PHP 7.3+). Factories basadas en clases, `database/seeds` → `database/seeders` con namespace; modelos a `app/Models` (opcional).
-4. **8 → 9** (**PHP 8.0**). Aquí se pasa de PHP 7.4 a 8.x. Cambiar versión en Docker y CI. Estructura de `Kernel`/Flysystem 3.
-5. **9 → 10** (PHP 8.1). Tipado en métodos del framework.
-6. **10 → 11** (PHP 8.2). Estructura de aplicación simplificada: opcional adoptarla.
-7. **11 → 12** (PHP 8.2+).
-8. **12 → 13** (PHP 8.3+). Soporte vigente hasta 2028.
+- Acceso: todas las pantallas exigen sesión, login correcto e incorrecto, límite de 5 intentos por minuto y migración de claves SHA1 a bcrypt.
+- Las 11 pantallas principales abren como administrador y como operador.
+- Clientes: alta, validación, modificación y baja.
+- Cuentas corrientes: aportes, saldo y descarga del PDF.
+- Boletas de venta: emitir una (numeración, una fila de ventas por unidad, deuda en la cuenta corriente) y anularla (se borra todo lo relacionado).
 
-Para cada salto: leer la *Upgrade Guide* oficial de la versión de destino, correr `composer update`, arreglar, correr tests, commit.
-Herramienta útil: **Laravel Shift** (de pago) o **Rector** (gratis) automatizan buena parte de los cambios mecánicos.
+Las pruebas corren con SQLite en memoria (rápido) y con MySQL (completo). Algunas necesitan MySQL, porque el sistema usa consultas propias de ese motor.
 
-## Paso 3 — Riesgos conocidos de este proyecto
-- **PHP 8 y parámetros de ruta:** en Laravel 5.8 con PHP 8 `update(Request $request)` falla ("Unknown named parameter"). Por eso hay que pasar a PHP 8 recién en el salto a Laravel 9, no antes.
-- **SQL propio de MySQL** (no corre en SQLite): `SET @csum=0` en la cuenta corriente y `ORDER BY nombre` ambiguo en `/insumos`. Probar siempre con MySQL. Idealmente reescribir el saldo acumulado con una función de ventana o en PHP, y calificar `productos.nombre`.
-- **Validación de claves** (`VerificadorDeClaves`): tiene tests unitarios; mantenerlos porque `password_hash` cambió defaults entre versiones.
-- **PDF:** DomPDF cambia mucho entre 0.9 y 2.x. Revisar a ojo boletas, proformas y cuentas corrientes; el test solo verifica que el PDF se genere.
-- **Sesión como autenticación** (`logueado`): funciona, pero conviene migrar a `Auth` + políticas cuando se haga la API.
+El resultado se ve en el último salto (de Laravel 12 a 13): con la suite armada y cada versión ya pasada, ese salto no requirió tocar una sola línea de código.
 
-## Paso 4 — Después de migrar
-1. Pasar a modelos con `App\Models`, Form Requests y `$casts`.
-2. Larastan (nivel 5) y Pint en CI.
-3. API REST con Sanctum + API Resources + documentación OpenAPI.
-4. README: descripción, capturas, cómo levantar con Docker, usuarios de demostración, cómo correr los tests.
-5. Antes de publicar: confirmar permiso del cliente y revisar el historial de git en busca de datos reales/claves.
+## Los saltos
 
-## Cómo probar la red de seguridad hoy
+| Salto | PHP | PHPUnit | Qué hubo que cambiar |
+|---|---|---|---|
+| 5.8 → 6 | 7.4 | 7.5 | Solo la versión del framework. |
+| 6 → 7 | 7.4 | 8.5 | `Handler` de excepciones: `Exception` pasa a `Throwable`. `facade/ignition` reemplaza a `filp/whoops`. `MAIL_DRIVER` pasa a `MAIL_MAILER`. |
+| 7 → 8 | 7.4 | 9.6 | Los seeders pasan a `database/seeders` con namespace `Database\Seeders`, y cambia el autoload de `composer.json`. El paginado pasa a Tailwind: se vuelve a Semantic UI con `Paginator::defaultView('pagination::semantic-ui')`. |
+| PHP 7.4 → 8.1 | 8.1 | 9.6 | Se cambia de PHP con el framework quieto (Laravel 8), para separar causas. |
+| 8 → 9 | 8.1 | 9.6 | Paso previo: el middleware de mantenimiento se renombra a `PreventRequestsDuringMaintenance`. `TrustProxies` pasa a la clase del propio framework y se quita `fideloper/proxy`. `spatie/laravel-ignition` reemplaza a `facade/ignition`. `fakerphp/faker` reemplaza al abandonado `fzaninotto/faker`. La clase del PDF cambia de nombre (`Barryvdh\DomPDF\Facade\Pdf`). |
+| 9 → 10 | 8.1 | 9.6 | `minimum-stability` pasa de `dev` a `stable`. |
+| 10 → 11 | 8.3 (se cambió desde 8.1 antes del salto) | 10.5 | PHPUnit 10: configuración `phpunit.xml` nueva (`<source>` en lugar de `<filter>`). Se quita `beyondcode/laravel-dump-server`. Collision 8. |
+| 11 → 12 | 8.3 | 11.5 | El paquete de PDF sube a la versión 3, porque la 2 no es compatible con Laravel 12. Los proveedores de datos de los tests pasan a ser `static` y se usan atributos `#[DataProvider]` en lugar de anotaciones. |
+| 12 → 13 | 8.3 | 12 | Solo cambiaron las versiones en `composer.json` (`laravel/framework`, `laravel/tinker`, `phpunit/phpunit`). No hizo falta modificar código: los 53 tests pasaron sin cambios. |
+
+Después del último salto, el workflow de GitHub Actions y el `Dockerfile` se actualizaron a PHP 8.3, y el workflow pasó a correr las pruebas también contra MySQL.
+
+## Problemas encontrados
+
+- **Laravel 5.8 no funciona con PHP 8.** Al modificar o borrar registros falla con "Unknown named parameter". Por eso se mantuvo PHP 7.4 hasta Laravel 8, y recién después se subió de PHP.
+- **SQL propio de MySQL.** Tres cosas no corren en SQLite: `SET @csum=0` (saldo acumulado de la cuenta corriente), el `RIGHT JOIN` del PDF de la cuenta corriente, y un `ORDER BY nombre` ambiguo en `/insumos`. Por eso la suite completa se corre contra MySQL.
+- **Esquema distinto al real.** La tabla `boletasVenta` exige `numPresupuestoVenta`, pero el controlador no lo completa. Una base antigua lo aceptaba y una base creada desde las migraciones no. Se corrigió completando el campo con `0` cuando la boleta no viene de un presupuesto.
+- **Paginado roto en Laravel 8** (flecha gigante sin estilos). Lo detectó una revisión visual, no los tests: las pruebas no miran el aspecto.
+- **Paquete de PDF.** Cada salto grande obligó a subir su versión y, en una de ellas, a cambiar el nombre de la clase en tres lugares (incluida la del PDF de compras, que no tiene test).
+
+## Qué queda por hacer
+
+- Un test para el PDF de la cuenta corriente de **compras**, que hoy no está cubierto.
+- Reescribir las consultas exclusivas de MySQL para que todos los tests corran también en SQLite.
+- Reemplazar las librerías FPDF/FPDI copiadas en `app/Libraries` por paquetes de Composer.
+- Pasar el login a los guards nativos de Laravel, y sumar una API REST con Sanctum.
+- Revisar a ojo los PDF después de cada actualización del paquete: los tests verifican que se genere un PDF, no que se vea bien.
+
+## Cómo correr las pruebas
+
 ```bash
-composer install
-vendor/bin/phpunit            # usa SQLite en memoria
-# con MySQL (corre todo):
-docker compose up -d db
-DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3307 DB_DATABASE=gestion_test DB_USERNAME=root DB_PASSWORD=secret vendor/bin/phpunit
+vendor/bin/phpunit                          # SQLite en memoria
+vendor/bin/phpunit -c phpunit.mysql.xml     # MySQL (crear antes la base gestion_test, vacía)
 ```
+
+Las pruebas con MySQL borran y recrean las tablas de `gestion_test`: nunca la apuntes a una base con datos.
