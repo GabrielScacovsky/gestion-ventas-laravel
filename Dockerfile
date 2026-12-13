@@ -1,6 +1,5 @@
-# Entorno de desarrollo con la versión de PHP actual del proyecto.
-# Durante la migración se cambia el número de versión (7.4 -> 8.1 -> 8.3).
-FROM php:7.4-cli
+# Entorno de desarrollo con PHP 8.3 (versión que requiere Laravel 13).
+FROM php:8.3-cli
 
 RUN apt-get update && apt-get install -y git unzip libzip-dev libpng-dev libfreetype6-dev libjpeg-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \

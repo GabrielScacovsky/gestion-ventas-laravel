@@ -12,7 +12,7 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: gestion_test
         ports: ['3306:3306']
         options: >-
@@ -24,19 +24,15 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          # Cambiar a medida que avanza la migración (7.4 -> 8.0 -> ... -> 8.3)
-          php-version: '7.4'
+          php-version: '8.3'
           extensions: mbstring, pdo_mysql, pdo_sqlite, gd, zip
 
       - run: composer install --no-interaction --prefer-dist
 
-      # Con MySQL se ejecutan también las pantallas que usan SQL propio de MySQL
-      - name: Tests (MySQL)
+      # Con SQLite (rápido): se omiten las pruebas que necesitan MySQL
+      - name: Tests (SQLite)
         run: vendor/bin/phpunit
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_DATABASE: gestion_test
-          DB_USERNAME: root
-          DB_PASSWORD: secret
+
+      # Con MySQL: corre todo, incluidas boletas, PDF y saldos
+      - name: Tests (MySQL)
+        run: vendor/bin/phpunit -c phpunit.mysql.xml
